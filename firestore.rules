@@ -1,0 +1,305 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Global Helpers ===
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Admin check: verified bootstrapped email OR UID present in /admins/{uid}
+    // (allows Email/Password admin accounts added to /admins/{uid} in Firebase Console)
+    function isAdmin() {
+      return isSignedIn() && (
+        (isVerifiedUser() && request.auth.token.email == 'lalagamaa77@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // === Validation Blueprints ===
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'slug',
+          'name',
+          'categoryId',
+          'brandColor',
+          'textColor',
+          'initials',
+          'simpleIconKey',
+          'plans',
+          'addons',
+          'notes',
+          'sortOrder',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug',
+          'name',
+          'categoryId',
+          'brandColor',
+          'textColor',
+          'initials',
+          'simpleIconKey',
+          'plans',
+          'addons',
+          'notes',
+          'sortOrder',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.slug) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.categoryId is string && data.categoryId in [
+          'education',
+          'streaming',
+          'streaming2',
+          'editing',
+          'music',
+          'shortdrama',
+          'other'
+        ] &&
+        data.brandColor is string && data.brandColor.size() >= 1 && data.brandColor.size() <= 20 &&
+        data.textColor is string && data.textColor.size() >= 0 && data.textColor.size() <= 20 &&
+        data.initials is string && data.initials.size() >= 1 && data.initials.size() <= 4 &&
+        data.simpleIconKey is string && data.simpleIconKey.size() >= 0 && data.simpleIconKey.size() <= 40 &&
+        data.plans is list && data.plans.size() >= 1 && data.plans.size() <= 12 &&
+        data.plans[0] is map &&
+        data.addons is list && data.addons.size() <= 10 &&
+        (data.addons.size() == 0 || data.addons[0] is map) &&
+        data.notes is list && data.notes.size() <= 10 &&
+        (data.notes.size() == 0 || data.notes[0] is string) &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 999 &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLoycaItem(data) {
+      return data.keys().hasAll([
+          'title',
+          'stampsRequired',
+          'priceLabel',
+          'description',
+          'sortOrder',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title',
+          'stampsRequired',
+          'priceLabel',
+          'description',
+          'sortOrder',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.stampsRequired is int && data.stampsRequired >= 0 && data.stampsRequired <= 100 &&
+        data.priceLabel is string && data.priceLabel.size() >= 0 && data.priceLabel.size() <= 40 &&
+        data.description is string && data.description.size() >= 0 && data.description.size() <= 240 &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 999 &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStockItem(data) {
+      return data.keys().hasAll([
+          'appName',
+          'category',
+          'status',
+          'quantityLabel',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'appName',
+          'category',
+          'status',
+          'quantityLabel',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 60 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.status is string && data.status in ['ready', 'limited', 'empty'] &&
+        data.quantityLabel is string && data.quantityLabel.size() >= 0 && data.quantityLabel.size() <= 40 &&
+        data.note is string && data.note.size() >= 0 && data.note.size() <= 160 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll([
+          'authorUid',
+          'customerName',
+          'appBought',
+          'rating',
+          'message',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorUid',
+          'customerName',
+          'appBought',
+          'rating',
+          'message',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.authorUid) &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 40 &&
+        data.appBought is string && data.appBought.size() >= 1 && data.appBought.size() <= 60 &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.message is string && data.message.size() >= 5 && data.message.size() <= 400 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // === Pricelist Products ===
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if resource.data.active in [true, false];
+      allow create: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidProduct(incoming()) &&
+        isValidId(productId) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug',
+          'name',
+          'categoryId',
+          'brandColor',
+          'textColor',
+          'initials',
+          'simpleIconKey',
+          'plans',
+          'addons',
+          'notes',
+          'sortOrder',
+          'active',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // === PL Loyca (Loyalty Card) ===
+    match /loyca_items/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(itemId) &&
+        isValidLoycaItem(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidLoycaItem(incoming()) &&
+        isValidId(itemId) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'stampsRequired',
+          'priceLabel',
+          'description',
+          'sortOrder',
+          'active',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // === Live Stock Information ===
+    match /stock_items/{stockId} {
+      allow get: if isValidId(stockId);
+      allow list: if resource.data.status in ['ready', 'limited', 'empty'];
+      allow create: if isAdmin() &&
+        isValidId(stockId) &&
+        isValidStockItem(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidStockItem(incoming()) &&
+        isValidId(stockId) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'appName',
+          'category',
+          'status',
+          'quantityLabel',
+          'note',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(stockId) && isAdmin();
+    }
+
+    // === Real-Time Customer Testimonials ===
+    match /testimonials/{testiId} {
+      allow get: if isValidId(testiId);
+      allow list: if resource.data.rating in [1, 2, 3, 4, 5];
+      allow create: if isVerifiedUser() &&
+        isValidId(testiId) &&
+        isValidTestimonial(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidTestimonial(incoming()) &&
+        isValidId(testiId) &&
+        isVerifiedUser() &&
+        (existing().authorUid == request.auth.uid || isAdmin()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'customerName',
+          'appBought',
+          'rating',
+          'message',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(testiId) &&
+        (isAdmin() || (isVerifiedUser() && existing().authorUid == request.auth.uid));
+    }
+
+    // === Admin Allowlist (managed server-side / Firebase console only) ===
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,309 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Editable pricelist application item stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "URL-safe slug matching custom logo filename."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name of the application."
+        },
+        "categoryId": {
+          "type": "string",
+          "enum": [
+            "education",
+            "streaming",
+            "streaming2",
+            "editing",
+            "music",
+            "shortdrama",
+            "other"
+          ],
+          "description": "Category ID."
+        },
+        "brandColor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Hex brand color for fallback avatar."
+        },
+        "textColor": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20,
+          "description": "Optional text color for fallback avatar."
+        },
+        "initials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4,
+          "description": "Fallback badge initials."
+        },
+        "simpleIconKey": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Optional Simple Icons identifier."
+        },
+        "plans": {
+          "type": "array",
+          "description": "Up to 12 package plans with duration options."
+        },
+        "addons": {
+          "type": "array",
+          "description": "Up to 10 optional add-ons."
+        },
+        "notes": {
+          "type": "array",
+          "description": "Up to 10 informational notes."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display sort order (0-999)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether visible in public catalog."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "slug",
+        "name",
+        "categoryId",
+        "brandColor",
+        "textColor",
+        "initials",
+        "simpleIconKey",
+        "plans",
+        "addons",
+        "notes",
+        "sortOrder",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LoycaItem": {
+      "title": "LoycaItem",
+      "description": "Pricelist and reward entry for Aleyara's Store Loyalty Card (PL Loyca).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Title of the loyalty card rule or reward."
+        },
+        "stampsRequired": {
+          "type": "integer",
+          "description": "Number of stamps required (0 for general info/rule, 1-100 for reward)."
+        },
+        "priceLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Short label such as Gratis!, Diskon Rp5.000, or Min. Rp15.000."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Additional details for the loyalty item."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display ordering index (0-999)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the item is currently active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "title",
+        "stampsRequired",
+        "priceLabel",
+        "description",
+        "sortOrder",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StockItem": {
+      "title": "StockItem",
+      "description": "Real-time availability information for store apps and packages.",
+      "type": "object",
+      "properties": {
+        "appName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Name of the app or package."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Category label such as Streaming Apps or Education Apps."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ready", "limited", "empty"],
+          "description": "Availability status."
+        },
+        "quantityLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Short stock label such as Ready banyak or Sisa 2 slot."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Optional note such as restock schedule."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "appName",
+        "category",
+        "status",
+        "quantityLabel",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Customer testimonial displayed in real time on the storefront.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the testimonial author."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Display name or username submitted by the customer."
+        },
+        "appBought": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Name of the app or package purchased."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400,
+          "description": "Customer review message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "authorUid",
+        "customerName",
+        "appBought",
+        "rating",
+        "message",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed admin allowlist document keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role label."
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable pricelist products managed exclusively by admin."
+    },
+    "/loyca_items/{itemId}": {
+      "schema": { "$ref": "#/entities/LoycaItem" },
+      "description": "Publicly readable PL Loyca items managed exclusively by admin."
+    },
+    "/stock_items/{stockId}": {
+      "schema": { "$ref": "#/entities/StockItem" },
+      "description": "Publicly readable real-time stock info managed exclusively by admin."
+    },
+    "/testimonials/{testiId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Publicly readable real-time customer testimonials; verified signed-in users create/edit/delete their own, admin moderates all."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role records (client writes blocked)."
+    }
+  }
+}
