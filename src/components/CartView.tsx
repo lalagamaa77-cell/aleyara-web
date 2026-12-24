@@ -10,9 +10,11 @@ import {
 } from 'lucide-react';
 import {
   getPaymentMethod,
+  getWhatsAppAdmin,
   isPlaceholderValue,
   PAYMENT_METHODS,
   STORE_CONFIG,
+  type WhatsAppAdminId,
 } from '../config/store';
 import type { CartItem, PaymentMethodId } from '../types';
 import {
@@ -50,6 +52,7 @@ export function CartView({
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
   const [paymentId, setPaymentId] = useState<PaymentMethodId | ''>('');
+  const [selectedAdminId, setSelectedAdminId] = useState<WhatsAppAdminId>('aleya');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [copiedRecap, setCopiedRecap] = useState(false);
@@ -58,6 +61,7 @@ export function CartView({
 
   const total = getCartTotal(items);
   const selectedPayment = getPaymentMethod(paymentId);
+  const selectedAdmin = getWhatsAppAdmin(selectedAdminId);
 
   const hasAccountNumber =
     selectedPayment && !isPlaceholderValue(selectedPayment.accountNumber);
@@ -110,6 +114,7 @@ export function CartView({
       location,
       paymentLabel: selectedPayment?.label ?? '-',
       notes,
+      adminId: selectedAdminId,
     });
 
   const isReadyToOrder =
@@ -120,7 +125,9 @@ export function CartView({
     location.trim().length > 0 &&
     Boolean(selectedPayment);
 
-  const waHref = isReadyToOrder ? buildWhatsAppOrderUrl(getOrderMessage()) : '#';
+  const waHref = isReadyToOrder
+    ? buildWhatsAppOrderUrl(getOrderMessage(), selectedAdminId)
+    : '#';
 
   const handleCopyRecap = async () => {
     if (!validateOrder()) return;
@@ -440,7 +447,8 @@ export function CartView({
                 </p>
                 <a
                   href={buildWhatsAppAskUrl(
-                    `Halo kak Aleyara! Boleh minta info pembayaran ${selectedPayment.label}?`
+                    `Halo kak ${selectedAdmin.name}! Boleh minta info pembayaran ${selectedPayment.label}?`,
+                    selectedAdminId
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -517,6 +525,37 @@ export function CartView({
           </div>
         )}
 
+        {/* Pilih Admin WhatsApp */}
+        <div className="space-y-2 pt-1">
+          <p className="text-xs font-bold text-[#4b3f6b]">
+            Kirim Order ke Admin WhatsApp
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {STORE_CONFIG.whatsappAdmins.map((admin) => {
+              const active = selectedAdminId === admin.id;
+              return (
+                <button
+                  key={admin.id}
+                  type="button"
+                  onClick={() => setSelectedAdminId(admin.id)}
+                  className={`btn-bounce rounded-2xl px-3.5 py-2.5 text-left border transition-colors ${
+                    active
+                      ? 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-sm'
+                      : 'bg-white border-purple-200/80 text-[#4b3f6b] hover:bg-emerald-50/40'
+                  }`}
+                >
+                  <p className="font-display text-sm font-bold leading-tight">
+                    {admin.name}
+                  </p>
+                  <p className="tabular-nums text-[11px] font-semibold opacity-80">
+                    {admin.display}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
           {isReadyToOrder ? (
@@ -527,7 +566,7 @@ export function CartView({
               className="glow-btn-whatsapp btn-bounce flex-1 h-12 px-5 rounded-2xl font-display font-bold text-sm sm:text-[15px] inline-flex items-center justify-center gap-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
             >
               <BrandSocialIcon name="whatsapp" className="w-5 h-5 shrink-0" />
-              <span>Order via WhatsApp</span>
+              <span>Order ke WA {selectedAdmin.name}</span>
             </a>
           ) : (
             <button
@@ -536,7 +575,7 @@ export function CartView({
               className="glow-btn-whatsapp btn-bounce flex-1 h-12 px-5 rounded-2xl font-display font-bold text-sm sm:text-[15px] inline-flex items-center justify-center gap-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
             >
               <BrandSocialIcon name="whatsapp" className="w-5 h-5 shrink-0" />
-              <span>Order via WhatsApp</span>
+              <span>Order ke WA {selectedAdmin.name}</span>
             </button>
           )}
 

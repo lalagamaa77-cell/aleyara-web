@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BookOpen,
   Clapperboard,
+  Clock,
   ExternalLink,
   Film,
   Music2,
@@ -10,7 +11,7 @@ import {
   Sparkles,
   Tv,
 } from 'lucide-react';
-import { STORE_CONFIG } from '../config/store';
+import { getStoreOpenStatus, STORE_CONFIG } from '../config/store';
 import { CATEGORIES } from '../data/products';
 import type { CategoryInfo, ProductItem } from '../types';
 import { buildWhatsAppAskUrl } from '../utils/format';
@@ -63,6 +64,7 @@ export function HomeView({
   onOpenTesti,
   onOpenAdmin,
 }: HomeViewProps) {
+  const openStatus = getStoreOpenStatus();
   return (
     <div className="animate-page-enter space-y-6">
       {/* Header Banner + Mascot Logo + Exact Screenshot Wording */}
@@ -95,10 +97,26 @@ export function HomeView({
               <p className="text-xs sm:text-sm font-semibold text-[#6b6285]">
                 {STORE_CONFIG.tagline}
               </p>
+              <p
+                className={`mt-1 inline-flex items-center gap-1.5 text-[11.5px] sm:text-xs font-bold ${
+                  openStatus.isOpen ? 'text-emerald-700' : 'text-rose-600'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    openStatus.isOpen ? 'bg-emerald-500' : 'bg-rose-400'
+                  }`}
+                />
+                <span>{openStatus.label}</span>
+                <span className="text-[#9ca3af]">·</span>
+                <Clock className="w-3.5 h-3.5 shrink-0 text-[#6b6285]" />
+                <span className="text-[#5a5270] tabular-nums">{openStatus.hours}</span>
+              </p>
             </div>
           </div>
 
-          {/* Exact Wording from IMG_0156 */}
+          {/* Exact Wording Home */}
           <div className="rounded-2xl bg-gradient-to-r from-[#eff7ff]/90 via-[#fff0f7]/90 to-[#fffbe5]/90 border border-white px-4 py-3.5 mb-4 shadow-sm">
             <p className="text-[13.5px] sm:text-[14.5px] leading-relaxed font-semibold text-[#2b2540] break-words">
               {STORE_CONFIG.headerWordingLines.map((line, i) => (
@@ -106,14 +124,6 @@ export function HomeView({
                   {line}
                 </span>
               ))}
-              <a
-                href={STORE_CONFIG.headerWordingHandleUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block mt-0.5 text-[#2563eb] hover:text-[#1d4ed8] underline decoration-sky-300 underline-offset-2 font-bold"
-              >
-                {STORE_CONFIG.headerWordingHandle}
-              </a>
             </p>
           </div>
 
@@ -128,15 +138,18 @@ export function HomeView({
               <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
 
-            <a
-              href={buildWhatsAppAskUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glow-btn-whatsapp btn-bounce inline-flex items-center justify-center gap-2 h-12 px-5 rounded-2xl font-display font-semibold text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
-            >
-              <BrandSocialIcon name="whatsapp" className="w-4 h-4 shrink-0" />
-              <span>WhatsApp</span>
-            </a>
+            {STORE_CONFIG.whatsappAdmins.map((admin) => (
+              <a
+                key={admin.id}
+                href={buildWhatsAppAskUrl(undefined, admin.id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glow-btn-whatsapp btn-bounce inline-flex items-center justify-center gap-2 h-12 px-4 rounded-2xl font-display font-semibold text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+              >
+                <BrandSocialIcon name="whatsapp" className="w-4 h-4 shrink-0" />
+                <span>WA {admin.name}</span>
+              </a>
+            ))}
 
             <button
               type="button"

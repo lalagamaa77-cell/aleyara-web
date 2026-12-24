@@ -396,7 +396,7 @@ export function TestimoniView({
               Jadilah yang pertama kasih testimoni!
             </p>
             <p className="text-sm text-[#5a5270]">
-              Atau cek arsip bukti transaksi lainnya di bit.ly/aleyaraproof.
+              Atau cek arsip bukti transaksi lainnya di bit.ly/testibycustku.
             </p>
           </div>
         ) : (

@@ -1,4 +1,4 @@
-import { STORE_CONFIG } from '../config/store';
+import { getWhatsAppAdmin, type WhatsAppAdminId } from '../config/store';
 import type { CartItem } from '../types';
 
 export function formatRupiah(amount: number): string {
@@ -31,6 +31,7 @@ export function buildOrderMessage(params: {
   location: string;
   paymentLabel: string;
   notes: string;
+  adminId?: WhatsAppAdminId;
 }): string {
   const {
     items,
@@ -40,7 +41,10 @@ export function buildOrderMessage(params: {
     location,
     paymentLabel,
     notes,
+    adminId,
   } = params;
+
+  const admin = getWhatsAppAdmin(adminId);
 
   const lines = items.map((item, idx) => {
     const addonSuffix =
@@ -55,7 +59,7 @@ export function buildOrderMessage(params: {
   const total = getCartTotal(items);
 
   return [
-    'Halo kak Aleyara! Aku mau order:',
+    `Halo kak ${admin.name}! Aku mau order:`,
     ...lines,
     `Total: ${formatRupiah(total)}`,
     `Nama / Username X: ${customerName.trim()}`,
@@ -68,15 +72,23 @@ export function buildOrderMessage(params: {
   ].join('\n');
 }
 
-export function buildWhatsAppOrderUrl(message: string): string {
-  return `${STORE_CONFIG.whatsappBaseUrl}?text=${encodeURIComponent(message)}`;
+export function buildWhatsAppOrderUrl(
+  message: string,
+  adminId?: WhatsAppAdminId
+): string {
+  const admin = getWhatsAppAdmin(adminId);
+  return `${admin.baseUrl}?text=${encodeURIComponent(message)}`;
 }
 
-export function buildWhatsAppAskUrl(customText?: string): string {
+export function buildWhatsAppAskUrl(
+  customText?: string,
+  adminId?: WhatsAppAdminId
+): string {
+  const admin = getWhatsAppAdmin(adminId);
   const text =
     customText ??
-    'Halo kak Aleyara! Aku mau tanya stok & info aplikasi premium dulu ya.';
-  return `${STORE_CONFIG.whatsappBaseUrl}?text=${encodeURIComponent(text)}`;
+    `Halo kak ${admin.name}! Aku mau tanya stok & info aplikasi premium dulu ya.`;
+  return `${admin.baseUrl}?text=${encodeURIComponent(text)}`;
 }
 
 export async function copyToClipboard(text: string): Promise<boolean> {

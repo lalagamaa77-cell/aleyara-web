@@ -2,10 +2,11 @@ import { useState } from 'react';
 import {
   ArrowRight,
   ChevronDown,
+  Clock,
   ExternalLink,
   ShoppingBag,
 } from 'lucide-react';
-import { STORE_CONFIG } from '../config/store';
+import { getStoreOpenStatus, STORE_CONFIG } from '../config/store';
 import { buildWhatsAppAskUrl } from '../utils/format';
 import { BrandSocialIcon } from './AppLogo';
 
@@ -321,19 +322,30 @@ export function HowToOrderView({
 
       {/* Contact Shortcuts */}
       <div className="glow-card rounded-[24px] p-5 space-y-3">
-        <h2 className="font-display text-base sm:text-lg font-bold text-[#2b2540]">
-          Kontak Resmi Aleyara’s Store
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-base sm:text-lg font-bold text-[#2b2540]">
+            Kontak Resmi Aleyara’s Store
+          </h2>
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5a5270]">
+            <Clock className="w-3.5 h-3.5 shrink-0 text-[#7c3aed]" />
+            <span className="tabular-nums">{getStoreOpenStatus().hours}</span>
+          </p>
+        </div>
         <div className="flex flex-wrap gap-2.5">
-          <a
-            href={buildWhatsAppAskUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="glow-btn-whatsapp btn-bounce inline-flex items-center gap-2 h-11 px-4 rounded-2xl font-display font-semibold text-sm"
-          >
-            <BrandSocialIcon name="whatsapp" className="w-4 h-4" />
-            <span>WA {STORE_CONFIG.whatsappNumberDisplay}</span>
-          </a>
+          {STORE_CONFIG.whatsappAdmins.map((admin) => (
+            <a
+              key={admin.id}
+              href={buildWhatsAppAskUrl(undefined, admin.id)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glow-btn-whatsapp btn-bounce inline-flex items-center gap-2 h-11 px-4 rounded-2xl font-display font-semibold text-sm"
+            >
+              <BrandSocialIcon name="whatsapp" className="w-4 h-4" />
+              <span>
+                WA {admin.name} · {admin.display}
+              </span>
+            </a>
+          ))}
 
           <a
             href={STORE_CONFIG.testiUrl}
