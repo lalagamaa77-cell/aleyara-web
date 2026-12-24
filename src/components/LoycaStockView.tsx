@@ -346,24 +346,27 @@ export function LoycaStockView({
     setSavingLoyca(true);
     const defaults = [
       {
-        title: 'Syarat Dapat Stempel',
+        title: 'Syarat Dapat Stamp Loyca',
         stampsRequired: 0,
-        priceLabel: 'Min. Rp15.000',
-        description: 'Setiap pembelian minimal Rp15.000 dalam 1 transaksi mendapatkan 1 stempel Loyalty Card.',
+        priceLabel: 'Min. Rp20.000',
+        description:
+          'Minimal order Rp20.000 dalam 1 transaksi untuk mendapatkan 1 stamp Loyalty Card.',
         sortOrder: 1,
       },
       {
-        title: 'Reward 3 Stempel',
-        stampsRequired: 3,
-        priceLabel: 'Diskon Rp5.000',
-        description: 'Potongan langsung Rp5.000 untuk transaksi berikutnya.',
+        title: 'Reward 4 Stamp',
+        stampsRequired: 4,
+        priceLabel: 'Diskon 15% (Maks. 15K)',
+        description:
+          'Tiap terkumpul 4 stamp dapat diskon 15% dengan maksimal potongan Rp15.000.',
         sortOrder: 2,
       },
       {
-        title: 'Reward 5 Stempel',
-        stampsRequired: 5,
-        priceLabel: 'Bonus App 1bln',
-        description: 'Gratis 1 aplikasi pilihan (cek stok ke admin WA).',
+        title: 'Reward Full 8 Stamp',
+        stampsRequired: 8,
+        priceLabel: 'Free App Bebas Pilih',
+        description:
+          'Full 8 stamp dapat gratis 1 aplikasi bebas pilih sesuai yang ada di list PL Loyca.',
         sortOrder: 3,
       },
     ];
@@ -597,6 +600,87 @@ export function LoycaStockView({
           ============================ */}
       {section === 'loyca' && (
         <div className="space-y-4">
+          {/* Syarat & Ketentuan Resmi Loyca Card */}
+          <section className="glow-card rounded-[26px] p-4 sm:p-5 space-y-4 bg-gradient-to-br from-[#fff5fa]/95 via-[#f5f0ff]/95 to-[#eff8ff]/95 border border-purple-200/70">
+            <div className="space-y-1">
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#2b2540]">
+                🎀 Syarat & Benefit PL Loyca
+              </h2>
+              <p className="text-xs sm:text-[13px] font-semibold text-[#5a5270]">
+                Kumpulkan stamp dari setiap order dan tukarkan hadiah menarik dari Aleyara’s Store!
+              </p>
+            </div>
+
+            {/* Visual 8-stamp card */}
+            <div className="rounded-2xl bg-white/85 border border-pink-100 p-3.5 shadow-xs space-y-2.5">
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                {Array.from({ length: 8 }).map((_, idx) => {
+                  const num = idx + 1;
+                  const isMilestone4 = num === 4;
+                  const isMilestone8 = num === 8;
+                  return (
+                    <div
+                      key={num}
+                      className={`rounded-2xl py-2.5 px-1.5 flex flex-col items-center justify-center border text-center ${
+                        isMilestone8
+                          ? 'bg-gradient-to-br from-[#fce7f3] to-[#fde68a] border-pink-300 text-[#831843]'
+                          : isMilestone4
+                            ? 'bg-gradient-to-br from-[#e0e7ff] to-[#f3e8ff] border-purple-300 text-[#4c1d95]'
+                            : 'bg-[#faf8ff] border-purple-100 text-[#6c6384]'
+                      }`}
+                    >
+                      <span className="text-base leading-none" aria-hidden="true">
+                        {isMilestone8 ? '🎁' : isMilestone4 ? '💸' : '⭐'}
+                      </span>
+                      <span className="tabular-nums font-display text-[11px] font-bold mt-1 leading-tight">
+                        {isMilestone8 ? 'FREE' : isMilestone4 ? '15%' : `#${num}`}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 3 Clear Rule Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="rounded-2xl bg-white/90 border border-purple-100 p-3.5 space-y-1">
+                <p className="font-display text-xs font-bold text-[#7c3aed]">
+                  ✨ Minimal Order
+                </p>
+                <p className="font-display text-base font-bold text-[#2b2540]">
+                  Min. Rp20.000
+                </p>
+                <p className="text-[11.5px] leading-relaxed text-[#5a5270]">
+                  Dapat <b>1 stamp Loyca</b> setiap transaksi minimal <b>20K</b>.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-white/90 border border-purple-100 p-3.5 space-y-1">
+                <p className="font-display text-xs font-bold text-[#4f46e5]">
+                  💸 Tiap 4 Stamp
+                </p>
+                <p className="font-display text-base font-bold text-[#2b2540]">
+                  Diskon 15%
+                </p>
+                <p className="text-[11.5px] leading-relaxed text-[#5a5270]">
+                  Maksimal potongan <b>Rp15.000</b> untuk transaksi pilihanmu.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-white/90 border border-pink-200 p-3.5 space-y-1">
+                <p className="font-display text-xs font-bold text-[#be185d]">
+                  🎁 Full 8 Stamp
+                </p>
+                <p className="font-display text-base font-bold text-[#2b2540]">
+                  Free App Bebas Pilih
+                </p>
+                <p className="text-[11.5px] leading-relaxed text-[#5a5270]">
+                  Gratis <b>1 app bebas pilih</b> sesuai yang ada di list PL Loyca.
+                </p>
+              </div>
+            </div>
+          </section>
+
           {isAdmin && (
             <div className="flex flex-wrap gap-2">
               <button

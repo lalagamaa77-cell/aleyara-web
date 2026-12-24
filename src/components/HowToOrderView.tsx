@@ -154,6 +154,8 @@ export function HowToOrderView({
   onOpenCart,
 }: HowToOrderViewProps) {
   const [section, setSection] = useState<InfoSection>('howto');
+  const [openTncIdx, setOpenTncIdx] = useState<number | null>(0);
+  const [expandAllTnc, setExpandAllTnc] = useState(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   return (
@@ -243,33 +245,72 @@ export function HowToOrderView({
 
       {/* TAB 2: TERMS & CONDITIONS */}
       {section === 'tnc' && (
-        <section className="glow-card rounded-[26px] p-5 sm:p-6 space-y-4">
-          <h2 className="font-display text-lg sm:text-xl font-bold text-[#2b2540]">
-            📋 TERMS & CONDITIONS
-          </h2>
+        <section className="glow-card rounded-[26px] p-5 sm:p-6 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-[#2b2540]">
+              📋 TERMS & CONDITIONS
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !expandAllTnc;
+                setExpandAllTnc(next);
+                setOpenTncIdx(next ? 0 : null);
+              }}
+              className="btn-bounce h-8 px-3 rounded-xl bg-white border border-purple-200 text-[11.5px] font-bold text-[#6d28d9] hover:bg-purple-50"
+            >
+              {expandAllTnc ? 'Tutup Semua' : 'Buka Semua'}
+            </button>
+          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {TNC_SECTIONS.map((sec) => (
-              <div
-                key={sec.title}
-                className="rounded-2xl bg-white/85 border border-purple-100/90 p-4 space-y-2 shadow-xs"
-              >
-                <h3 className="font-display text-sm sm:text-[15px] font-bold text-[#4c1d95]">
-                  {sec.title}
-                </h3>
-                {sec.points ? (
-                  <ul className="space-y-1.5 text-xs sm:text-[13px] leading-relaxed text-[#4f4766] list-disc pl-4">
-                    {sec.points.map((pt, i) => (
-                      <li key={i}>{pt}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-xs sm:text-[13px] leading-relaxed text-[#4f4766]">
-                    {sec.text}
-                  </p>
-                )}
-              </div>
-            ))}
+          <div className="space-y-2.5">
+            {TNC_SECTIONS.map((sec, idx) => {
+              const isOpen = expandAllTnc || openTncIdx === idx;
+              return (
+                <div
+                  key={sec.title}
+                  className="rounded-2xl bg-white/90 border border-purple-100 overflow-hidden shadow-xs"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => {
+                      if (expandAllTnc) {
+                        setExpandAllTnc(false);
+                        setOpenTncIdx(idx);
+                      } else {
+                        setOpenTncIdx(openTncIdx === idx ? null : idx);
+                      }
+                    }}
+                    className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-purple-50/50 transition-colors"
+                  >
+                    <span className="font-display text-sm sm:text-[15px] font-bold text-[#4c1d95] leading-snug">
+                      {sec.title}
+                    </span>
+                    <ChevronDown
+                      className={`w-4.5 h-4.5 text-[#7c3aed] shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-4 pb-4 pt-2 border-t border-purple-50">
+                      {sec.points ? (
+                        <ul className="space-y-1.5 text-xs sm:text-[13.5px] leading-relaxed text-[#4f4766] list-disc pl-4">
+                          {sec.points.map((pt, i) => (
+                            <li key={i}>{pt}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#4f4766]">
+                          {sec.text}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <p className="text-center text-sm font-bold text-[#9d174d] pt-2 leading-relaxed">
